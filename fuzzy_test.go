@@ -421,3 +421,26 @@ func BenchmarkEditsMulti(b *testing.B) {
 		result = model.EditsMulti("elephant", model.Depth)
 	}
 }
+
+func TestAutocompleteAtThreshold(t *testing.T) {
+	model := NewModel()
+	model.SetThreshold(1)
+	model.Train([]string{"अकड़", "अकड़कर", "abc"})
+
+	got, err := model.Autocomplete("अक")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("expected both Hindi completions after one occurrence, got %v", got)
+	}
+
+	model.SetThreshold(2)
+	got, err = model.Autocomplete("अक")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
+		t.Errorf("expected no completions below the new threshold, got %v", got)
+	}
+}
